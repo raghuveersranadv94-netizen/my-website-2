@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Secret Surprise</title>
+    
+    <!-- 🔥 FIREBASE CDN -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-database-compat.js"></script>
+    
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .container {
+            background: rgba(255,255,255,0.95);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            font-size: 18px;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .message {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-weight: bold;
+        }
+        
+        .warning {
+            background: #ffa726;
+            color: white;
+        }
+        
+        .success {
+            background: #4caf50;
+            color: white;
+        }
+        
+        .batch-page {
+            background: #ffeb3b;
+            color: #333;
+            animation: shake 0.5s;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+        
+        .btn {
+            background: linear-gradient(45deg, #ff6b6b, #feca57);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 18px;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+        
+        .btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.3);
+        }
+        
+        .final-page {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            color: white;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 20px;
+        }
+        
+        .final-page h1 {
+            color: #ffd700;
+            margin-bottom: 20px;
+        }
+        
+        .final-page p {
+            line-height: 1.6;
+            margin-bottom: 15px;
+            font-size: 16px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container" id="namePage">
+        <h1>🎯 Enter Your Name</h1>
+        <p style="margin-bottom: 20px; font-size: 18px;">Apna naam likho:</p>
+        <input type="text" id="nameInput" placeholder="Your Name..." onkeypress="handleKeyPress(event)">
+        <div id="errorMsg" class="message hidden"></div>
+    </div>
+
+    <div class="container hidden" id="batchPage">
+        <div class="message batch-page" id="batchMsg">You study in <span style="font-size: 2em; color: #d32f2f; font-weight: bold;">"CONCEPT F1 BATCH"</span> 😱</div>
+        <button class="btn" onclick="goToFinalPage()">Click 😏</button>
+    </div>
+
+    <div class="container final-page hidden" id="finalPage">
+        <h1>🌹 Hii........</h1>
+        <p>relax.... i am a person in one of you ..bass....! pehecaano tumhaaraa kaam hai...or haa....darnaa nhi.....</p>
+        <p>i am a good boy but muje tumhaare baare mai kaafi kuch pataa hai 😏.</p>
+        <p>daraa nhi rhaa tum muj pe trust nhi karte bas....tumhe pataa hai ki muje sab pataa hai lekin anjaan bante ho ok.</p>
+        <p>fikar not mai ladkio ki ijaat kartaa hoon tho darne ki koi baat nhi hai tumhaare secrets,secrets hi rahenge..</p>
+        <p>or haa ye sab isliye ki thodaa dimaag lagaayaa karo privecy rakhaa karo kyuki log body language samajte hai👀...</p>
+        <p>ok.. abhi k liye itnaa hii thanks or haa isk baare mai bolne k liye prasant sir k paas mt chale janaa🥀🥀 ab kyu ki ab tho kuch nhi kar sakenge vo.....</p>
+        <p>haa or agar kuch baat karni hai ladko k baare mai yaa kuch bhi jaanaaa hai tho mai ready hoon bataane k liye but mai kon hoon ye kabhi nhi bataao gaa or tumhaari personality bhi hide rahegii</p>
+        <p>or haa for your security tum koi or id se bhi baat kar sakti hoo thanks</p>
+        <p style="font-size: 24px; margin-top: 30px; font-weight: bold;">
+            ~unknown(if you know you know)🌹
+        </p>
+    </div>
+
+    <script>
+        // 🔥 YOUR DATABASE URL DAAL DIYA!
+        const firebaseConfig = {
+            apiKey: "AIzaSyDq9q0Yk9q0Yk9q0Yk9q0Yk9q0Yk9q0Yk", // Default test key
+            authDomain: "name-tracker-2d33f.firebaseapp.com",
+            databaseURL: "https://name-tracker-2d33f-default-rtdb.asia-southeast1.firebasedatabase.app/",
+            projectId: "name-tracker-2d33f",
+            storageBucket: "name-tracker-2d33f.appspot.com",
+            messagingSenderId: "123456789",
+            appId: "1:123456789:web:abcdef123456"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+
+        const validNames = ['mandavi', 'kriti', 'hanshika', 'yesha', 'mohit', 'anuj', 'ujwal', 'ali', 'mridul', 'dharamyash', 'vikash'];
+        let attemptCount = 0;
+
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                checkName();
+            }
+        }
+
+        function checkName() {
+            const nameInput = document.getElementById('nameInput');
+            const name = nameInput.value.trim().toLowerCase();
+            const errorMsg = document.getElementById('errorMsg');
+            
+            attemptCount++;
+            
+            // 🔥 HAR NAME SAVE HOGA ADMIN KE LIYE
+            const timestamp = new Date().toISOString();
+            database.ref('nameEntries').push({
+                name: nameInput.value.trim(),
+                timestamp: timestamp,
+                attempt: attemptCount,
+                isCorrect: validNames.includes(name)
+            });
+            
+            if (validNames.includes(name)) {
+                document.getElementById('namePage').classList.add('hidden');
+                document.getElementById('batchPage').classList.remove('hidden');
+            } else {
+                if (attemptCount === 1) {
+                    errorMsg.textContent = 'naam sahi enter karnaa nhi tho aage nhi jaa paao ge';
+                } else {
+                    errorMsg.textContent = 'aab 1 baar sahi naam bhi daal lo';
+                }
+                errorMsg.classList.remove('hidden', 'success');
+                errorMsg.classList.add('message');
+                nameInput.value = '';
+                nameInput.focus();
+            }
+        }
+
+        function goToFinalPage() {
+            document.getElementById('batchPage').classList.add('hidden');
+            document.getElementById('finalPage').classList.remove('hidden');
+        }
+    </script>
+</body>
+</html>
